@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقترح — يونس</title>
+<link rel="stylesheet" href="./styles.css">
+<style>
+  body{background:#EFE7DA; margin:0; padding:22px; font-family:BalooAr,system-ui,sans-serif}
+  .stage{display:flex; gap:22px; justify-content:center; align-items:flex-start; flex-wrap:wrap}
+  .phone{width:340px; background:#FFF8EC; border-radius:30px; padding:12px 10px 14px;
+    box-shadow:0 16px 44px rgba(31,58,99,.18); border:6px solid #fff}
+  .label{font-size:13px; font-weight:800; color:#5B4B38; text-align:center; margin:0 0 8px}
+  .app-name{font-family:BalooAr,serif; font-size:30px; color:#1F3A63; text-align:center; margin:2px 0 0}
+  .app-tag{text-align:center; color:#8A7A63; font-size:12px; margin:0 0 8px}
+  .hero{width:170px; margin:0 auto; display:block; border-radius:24px; background:#fff}
+  .tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px}
+  .tile{background:#fff; border-radius:22px; padding:8px 6px 10px; text-align:center;
+    box-shadow:0 8px 20px rgba(31,58,99,.08)}
+  .tile img{width:100%; height:74px; object-fit:contain}
+  .tile .n{display:block; font-size:18px; font-weight:900; color:#1F3A63; margin-top:2px}
+  .tile .s{display:block; font-size:10px; color:#8A7A63}
+  .tile.big{grid-column:span 2}
+  .tile.big img{height:104px}
+  .tile.big .n{font-size:22px}
+  .bar{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .back{width:56px; height:56px; border-radius:50%; background:#fff; display:grid; place-items:center;
+    box-shadow:0 6px 16px rgba(31,58,99,.12); font-size:24px; color:#1F3A63}
+  .bar h2{margin:0; font-size:20px; color:#1F3A63}
+  /* the two views of the alphabet section: two big tiles, not small chips */
+  .switch{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:2px 0 12px}
+  .sw{background:#fff; border-radius:20px; padding:12px 8px; text-align:center; font-weight:900; font-size:15px;
+    color:#1F3A63; box-shadow:0 4px 12px rgba(31,58,99,.08); display:flex; align-items:center; justify-content:center; gap:6px}
+  .sw .dot{width:12px; height:12px; border-radius:50%; background:#D8CBB6}
+  .sw.on{background:#0E6B63; color:#fff; box-shadow:0 8px 18px rgba(14,107,99,.28)}
+  .sw.on .dot{background:#fff}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .letter{background:#fff; border-radius:24px; height:132px; display:grid; place-items:center;
+    box-shadow:0 8px 20px rgba(31,58,99,.08); font-size:80px; font-weight:900; color:#1F3A63; font-family:BalooAr,serif}
+  .letter.en{font-family:system-ui,sans-serif}
+  .wordcard{background:#fff; border-radius:24px; padding:6px 6px 10px; text-align:center; position:relative;
+    box-shadow:0 8px 20px rgba(31,58,99,.08)}
+  .wordcard img{width:100%; height:104px; object-fit:contain}
+  .wordcard .w{display:block; font-size:19px; font-weight:900; color:#1F3A63; margin-top:2px}
+  .wordcard .badge{position:absolute; top:6px; left:6px; width:30px; height:30px; border-radius:50%;
+    background:#EAF3F2; color:#0E6B63; font-weight:900; font-size:16px; display:grid; place-items:center}
+  .note{font-size:11px; color:#8A7A63; text-align:center; margin-top:8px; line-height:1.4}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div>
+    <p class="label">١ — الشاشة الرئيسية</p>
+    <div class="phone">
+      <img class="hero" src="./img/hero.webp" alt="">
+      <h1 class="app-name">يونس</h1>
+      <p class="app-tag">أشطر كتكوت 🐤</p>
+      <div class="tiles">
+        <div class="tile big"><img src="./img/rabbit.webp" alt=""><span class="n">عربي</span><span class="s">العربية</span></div>
+        <div class="tile"><img src="./img/apple.webp" alt=""><span class="n">English</span><span class="s">إنجليزي</span></div>
+        <div class="tile"><img src="./img/ball.webp" alt=""><span class="n">رياضيات</span><span class="s">Maths</span></div>
+        <div class="tile"><img src="./img/banana.webp" alt=""><span class="n">كلماتي</span><span class="s">كلمات</span></div>
+        <div class="tile"><img src="./img/elephant.webp" alt=""><span class="n">حيوانات</span><span class="s">عربي</span></div>
+        <div class="tile"><img src="./img/lion.webp" alt=""><span class="n">Animals</span><span class="s">English</span></div>
+        <div class="tile"><img src="./img/cake.webp" alt=""><span class="n">عيد ميلاد</span><span class="s">Happy Birthday</span></div>
+      </div>
+      <p class="note">سبع خانات، عربي أول وخانته كبيرة، وعيد الميلاد آخر واحدة</p>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">٢ — عربي ← الحروف (حرف لوحده)</p>
+    <div class="phone">
+      <div class="bar"><div class="back">›</div><h2>عربي</h2></div>
+      <div class="switch">
+        <div class="sw on"><span class="dot"></span>الحروف</div>
+        <div class="sw"><span class="dot"></span>كلمات الحروف</div>
+      </div>
+      <div class="grid">
+        <div class="letter">أ</div><div class="letter">ب</div>
+        <div class="letter">ت</div><div class="letter">ث</div>
+        <div class="letter">ج</div><div class="letter">ح</div>
+      </div>
+      <p class="note">اللمس بينطق اسم الحرف بس</p>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">٣ — عربي ← كلمات الحروف (صورة + كلمة)</p>
+    <div class="phone">
+      <div class="bar"><div class="back">›</div><h2>عربي</h2></div>
+      <div class="switch">
+        <div class="sw"><span class="dot"></span>الحروف</div>
+        <div class="sw on"><span class="dot"></span>كلمات الحروف</div>
+      </div>
+      <div class="grid">
+        <div class="wordcard"><span class="badge">أ</span><img src="./img/rabbit.webp" alt=""><span class="w">أرنب</span></div>
+        <div class="wordcard"><span class="badge">ب</span><img src="./img/duck.webp" alt=""><span class="w">بطة</span></div>
+        <div class="wordcard"><span class="badge">ت</span><img src="./img/apple.webp" alt=""><span class="w">تفاحة</span></div>
+        <div class="wordcard"><span class="badge">ث</span><img src="./img/fox.webp" alt=""><span class="w">تعلب</span></div>
+      </div>
+      <p class="note">اللمس بينطق الكلمة، والحرف الصغير في الكورنر للربط</p>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">٤ — English ← نفس الفكرتين</p>
+    <div class="phone">
+      <div class="bar"><div class="back">›</div><h2>English</h2></div>
+      <div class="switch">
+        <div class="sw"><span class="dot"></span>Letters</div>
+        <div class="sw on"><span class="dot"></span>Words</div>
+      </div>
+      <div class="grid">
+        <div class="wordcard"><span class="badge">A</span><img src="./img/apple.webp" alt=""><span class="w">apple</span></div>
+        <div class="wordcard"><span class="badge">B</span><img src="./img/ball.webp" alt=""><span class="w">ball</span></div>
+        <div class="wordcard"><span class="badge">C</span><img src="./img/cat.webp" alt=""><span class="w">cat</span></div>
+        <div class="wordcard"><span class="badge">D</span><img src="./img/dog.webp" alt=""><span class="w">dog</span></div>
+      </div>
+      <p class="note">نفس التبديل، والاختيار بيتفكر المرة الجاية</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

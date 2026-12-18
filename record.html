@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EC">
+<title>تسجيل صوت يونس</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --ink:#1F3A63; --teal:#0E6B63; --pink:#C2456B; --line:#E8DCC8;
+    --ok:#2E8B57; --warn:#C0392B;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; background:var(--cream); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+  body{padding:14px 14px calc(18px + env(safe-area-inset-bottom)); min-height:100dvh; display:flex; flex-direction:column}
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px}
+  .count{font-size:17px; font-weight:800; color:var(--pink)}
+  .hintline{font-size:13px; color:#8A7A63}
+  .word{font-size:clamp(46px,17vw,86px); font-weight:900; text-align:center; line-height:1.1;
+    margin:18px 0 6px; letter-spacing:0}
+  .sub{text-align:center; font-size:14px; color:#8A7A63; min-height:18px}
+  .card{background:#fff; border-radius:26px; padding:16px; box-shadow:0 8px 24px rgba(31,58,99,.08); margin-top:14px}
+  .row{display:flex; gap:12px}
+  .btn{border:0; border-radius:22px; font:inherit; font-weight:800; font-size:19px; padding:20px 18px;
+    display:flex; align-items:center; justify-content:center; gap:10px; min-height:72px; width:100%;
+    background:#fff; color:var(--ink); box-shadow:0 4px 14px rgba(31,58,99,.10); cursor:pointer}
+  .btn:active{transform:scale(.98)}
+  .btn.ref{background:#EAF3F2; color:var(--teal)}
+  .btn.rec{background:var(--pink); color:#fff}
+  .btn.rec.on{background:var(--warn); animation:pulse 1s infinite alternate}
+  .btn.ghost{background:#fff; border:2px solid var(--line)}
+  .btn:disabled{opacity:.45}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.03)}}
+  .state{text-align:center; font-size:15px; font-weight:700; color:#8A7A63; margin-top:10px; min-height:20px}
+  .state.done{color:var(--ok)}
+  .state.recording{color:var(--warn)}
+  .nav{display:flex; gap:12px; margin-top:14px}
+  .list{margin-top:14px; display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px}
+  .chip{border:0; border-radius:14px; padding:12px 6px; font:inherit; font-weight:800; font-size:15px;
+    background:#fff; color:#8A7A63; box-shadow:0 2px 8px rgba(31,58,99,.06)}
+  .chip.has{background:#E6F4EA; color:var(--ok)}
+  .chip.cur{outline:3px solid var(--teal)}
+  .finish{margin-top:18px}
+  .bar{height:10px; border-radius:99px; background:#EFE6D6; overflow:hidden; margin-top:10px}
+  .bar > i{display:block; height:100%; width:0%; background:var(--teal); transition:width .25s}
+  .note{font-size:13px; color:#8A7A63; margin-top:12px; line-height:1.5}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <div class="count" id="count">١ من ٣٨</div>
+  <div class="hintline">سجّلي كل كلمة لوحدها</div>
+</header>
+<div class="bar"><i id="prog"></i></div>
+
+<main class="card">
+  <div class="word" id="word">ألف</div>
+  <div class="sub" id="sub">اسم الحرف</div>
+
+  <div class="row" style="margin-top:12px">
+    <button class="btn ref" id="playRef">▶ اسمعي المثال</button>
+  </div>
+
+  <div class="row" style="margin-top:12px">
+    <button class="btn rec" id="recBtn">● سجّلي</button>
+  </div>
+
+  <div class="state" id="state">لسه ما سجلتيش</div>
+
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost" id="playMine">▶ اسمعي تسجيلك</button>
+    <button class="btn ghost" id="delBtn">↻ امسحي وسجّلي تاني</button>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" id="prevBtn">→ اللي قبلها</button>
+    <button class="btn ghost" id="nextBtn">اللي بعدها ←</button>
+  </div>
+</main>
+
+<div class="list" id="list"></div>
+
+<div class="finish">
+  <button class="btn" id="finishBtn" style="background:var(--teal); color:#fff">خلّصت — ابعتي التسجيلات</button>
+  <div class="note" id="finishNote">
+    كل تسجيل بيتحفظ على الموبايل أول بأول، فلو النت قطع أو الصفحة قفلت مش بيضيع.
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- the recording list: 28 Arabic letter names + 10 numbers ---------- */
+var ITEMS = [
+  ["arl0n","ألف"],["arl1n","باء"],["arl2n","تاء"],["arl3n","ثاء"],["arl4n","جيم"],["arl5n","حاء"],
+  ["arl6n","خاء"],["arl7n","دال"],["arl8n","ذال"],["arl9n","راء"],["arl10n","زاي"],["arl11n","سين"],
+  ["arl12n","شين"],["arl13n","صاد"],["arl14n","ضاد"],["arl15n","طاء"],["arl16n","ظاء"],["arl17n","عين"],
+  ["arl18n","غين"],["arl19n","فاء"],["arl20n","قاف"],["arl21n","كاف"],["arl22n","لام"],["arl23n","ميم"],
+  ["arl24n","نون"],["arl25n","هاء"],["arl26n","واو"],["arl27n","ياء"],
+  ["mcn0","واحد"],["mcn1","اتنين"],["mcn2","تلاتة"],["mcn3","أربعة"],["mcn4","خمسة"],
+  ["mcn5","ستة"],["mcn6","سبعة"],["mcn7","تمانية"],["mcn8","تسعة"],["mcn9","عشرة"]
+].map(function(x, i){ return {id:x[0], text:x[1], kind: i < 28 ? "اسم الحرف" : "الرقم"}; });
+
+/* ---------- tiny IndexedDB store: id -> Blob ---------- */
+var DB_NAME = "younes-takes", STORE = "takes", dbp = null;
+function db(){
+  if(dbp) return dbp;
+  dbp = new Promise(function(res, rej){
+    var r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore(STORE); };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ rej(r.error); };
+  });
+  return dbp;
+}
+function put(id, blob){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var t = d.transaction(STORE, "readwrite");
+      t.objectStore(STORE).put(blob, id);
+      t.oncomplete = res; t.onerror = function(){ rej(t.error); };
+    });
+  });
+}
+function get(id){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var t = d.transaction(STORE, "readonly"), g = t.objectStore(STORE).get(id);
+      g.onsuccess = function(){ res(g.result || null); };
+      g.onerror = function(){ rej(g.error); };
+    });
+  });
+}
+function del(id){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var t = d.transaction(STORE, "readwrite");
+      t.objectStore(STORE).delete(id);
+      t.oncomplete = res; t.onerror = function(){ rej(t.error); };
+    });
+  });
+}
+function all(){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var t = d.transaction(STORE, "readonly"), g = t.objectStore(STORE).getAllKeys();
+      g.onsuccess = function(){ res(g.result || []); };
+      g.onerror = function(){ rej(g.error); };
+    });
+  });
+}
+
+/* ---------- state ---------- */
+var i = 0, rec = null, chunks = [], stream = null, mine = null, mineURL = null;
+var $ = function(id){ return document.getElementById(id); };
+var AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+function arNum(n){ return String(n).split("").map(function(d){ return AR[+d]; }).join(""); }
+
+function render(){
+  var it = ITEMS[i];
+  $("word").textContent = it.text;
+  $("sub").textContent = it.kind;
+  $("count").textContent = arNum(i+1) + " من " + arNum(ITEMS.length);
+  $("prevBtn").disabled = i === 0;
+  $("nextBtn").disabled = i === ITEMS.length - 1;
+  $("playMine").disabled = !mine;
+  $("delBtn").disabled = !mine;
+  $("prog").style.width = Math.round((have.size / ITEMS.length) * 100) + "%";
+  [].forEach.call(document.querySelectorAll(".chip"), function(c, k){
+    c.classList.toggle("cur", k === i);
+    c.classList.toggle("has", have.has(ITEMS[k].id));
+  });
+  if(rec){ setState("بنسجل… دوسي وقفي لما تخلصي", "recording"); }
+  else if(mine){ setState("تم التسجيل ✓", "done"); }
+  else { setState("لسه ما سجلتيش", ""); }
+}
+function setState(t, cls){
+  var s = $("state"); s.textContent = t; s.className = "state " + (cls || "");
+}
+var have = new Set();
+
+/* ---------- reference playback ---------- */
+$("playRef").addEventListener("click", function(){
+  var a = new Audio("audio/" + ITEMS[i].id + ".mp3");
+  a.play().catch(function(){ setState("مش قادر أشغّل المثال", ""); });
+});
+
+/* ---------- recording ---------- */
+function pickMime(){
+  var list = ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
+  for(var k = 0; k < list.length; k++){
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported(list[k])) return list[k];
+  }
+  return "";
+}
+function startRec(){
+  if(rec) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setState("المتصفح ده مش بيسجل صوت. جربي كروم أو سفاري.", "");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
+  .then(function(s){
+    stream = s; chunks = [];
+    var mime = pickMime();
+    rec = new MediaRecorder(s, mime ? {mimeType:mime} : undefined);
+    rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function(){
+      var blob = new Blob(chunks, {type: rec.mimeType || "audio/webm"});
+      if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+      rec = null;
+      if(blob.size < 900){ setState("التسجيل قصير أوي — جربي تاني", ""); render(); return; }
+      put(ITEMS[i].id, blob).then(function(){
+        have.add(ITEMS[i].id);
+        setMine(blob);
+        render();
+      });
+    };
+    rec.start();
+    $("recBtn").classList.add("on");
+    $("recBtn").textContent = "■ وقفي";
+    setState("بنسجل… دوسي وقفي لما تخلصي", "recording");
+  })
+  .catch(function(err){
+    setState("لازم تسمحي بالمايك من إعدادات المتصفح", "");
+  });
+}
+function stopRec(){
+  if(!rec) return;
+  rec.stop();
+  $("recBtn").classList.remove("on");
+  $("recBtn").textContent = "● سجّلي";
+}
+$("recBtn").addEventListener("click", function(){ rec ? stopRec() : startRec(); });
+
+function setMine(blob){
+  if(mineURL) URL.revokeObjectURL(mineURL);
+  mine = blob; mineURL = blob ? URL.createObjectURL(blob) : null;
+}
+$("playMine").addEventListener("click", function(){
+  if(!mineURL) return;
+  var a = new Audio(mineURL); a.play().catch(function(){});
+});
+$("delBtn").addEventListener("click", function(){
+  if(rec) return;
+  del(ITEMS[i].id).then(function(){
+    have.delete(ITEMS[i].id); setMine(null); render();
+  });
+});
+
+/* ---------- navigation ---------- */
+function go(n){
+  if(rec) stopRec();
+  i = Math.max(0, Math.min(ITEMS.length - 1, n));
+  loadCurrent().then(render);
+}
+$("prevBtn").addEventListener("click", function(){ go(i - 1); });
+$("nextBtn").addEventListener("click", function(){ go(i + 1); });
+
+function loadCurrent(){
+  return get(ITEMS[i].id).then(function(b){ setMine(b || null); });
+}
+
+/* ---------- chips ---------- */
+var list = $("list");
+ITEMS.forEach(function(it, k){
+  var b = document.createElement("button");
+  b.className = "chip"; b.textContent = it.text;
+  b.addEventListener("click", function(){ go(k); });
+  list.appendChild(b);
+});
+
+/* ---------- finish: upload ---------- */
+/* UPLOAD_ENDPOINT + UPLOAD_TOKEN are filled in when the recordings repo exists.
+   While they are empty the page offers a single zip download instead. */
+var UPLOAD_REPO = "";
+var UPLOAD_TOKEN = "";
+var UPLOAD_DIR = "raw";
+
+$("finishBtn").addEventListener("click", function(){
+  if(rec) stopRec();
+  all().then(function(keys){
+    var haveKeys = keys.filter(function(k){ return ITEMS.some(function(it){ return it.id === k; }); });
+    if(!haveKeys.length){ setState("ما فيش تسجيلات لسه", ""); return; }
+    if(!haveKeys.every(function(k){ return true; }) || haveKeys.length < ITEMS.length){
+      // still allow upload of what exists
+    }
+    if(UPLOAD_REPO && UPLOAD_TOKEN){
+      uploadAll(haveKeys);
+    } else {
+      zipDownload(haveKeys);
+    }
+  });
+});
+
+function uploadAll(keys){
+  setState("بنرفع " + arNum(keys.length) + " تسجيل…", "");
+  var done = 0, failed = [];
+  var chain = Promise.resolve();
+  keys.forEach(function(k){
+    chain = chain.then(function(){
+      return get(k).then(function(blob){
+        return blobToBase64(blob).then(function(b64){
+          var url = "https://api.github.com/repos/" + UPLOAD_REPO + "/contents/" + UPLOAD_DIR + "/" + k + ".webm";
+          return fetch(url, {
+            method: "PUT",
+            headers: {"Authorization": "token " + UPLOAD_TOKEN, "Accept": "application/vnd.github+json", "Content-Type": "application/json"},
+            body: JSON.stringify({message: "take " + k, content: b64})
+          }).then(function(r){
+            if(!r.ok) throw new Error(r.status);
+            done++; setState("بنرفع… " + arNum(done) + " من " + arNum(keys.length), "");
+          }).catch(function(){ failed.push(k); });
+        });
+      });
+    });
+  });
+  chain.then(function(){
+    if(failed.length) setState("خلص " + arNum(done) + " وفشل " + arNum(failed.length) + " — دوسي تاني", "");
+    else setState("تم الرفع ✓ " + arNum(done) + " تسجيل", "done");
+  });
+}
+function blobToBase64(blob){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ res(String(fr.result).split(",")[1] || ""); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+/* minimal zip writer (stored, no compression) so nothing has to be installed */
+function zipDownload(keys){
+  setState("بنجهز الملف…", "");
+  var files = [];
+  var chain = Promise.resolve();
+  keys.forEach(function(k){
+    chain = chain.then(function(){
+      return get(k).then(function(blob){
+        return blob.arrayBuffer().then(function(buf){ files.push({name: k + ".webm", data: new Uint8Array(buf)}); });
+      });
+    });
+  });
+  chain.then(function(){
+    var blob = makeZip(files);
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "younes-takes.zip";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    setState("الملف جاهز — لو ظهر تحت نزّليه", "done");
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[new File([blob], "younes-takes.zip", {type:"application/zip"})]})){
+      navigator.share({files:[new File([blob], "younes-takes.zip", {type:"application/zip"})], title:"تسجيلات يونس"})
+        .catch(function(){});
+    }
+  });
+}
+function makeZip(files){
+  var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+  function u16(n){ return [n & 255, (n >> 8) & 255]; }
+  function u32(n){ return [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]; }
+  files.forEach(function(f){
+    var name = enc.encode(f.name), crc = crc32(f.data);
+    var local = [].concat([80,75,3,4], u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(crc), u32(f.data.length), u32(f.data.length), u16(name.length), u16(0));
+    parts.push(new Uint8Array(local), name, f.data);
+    central.push({name:name, crc:crc, size:f.data.length, offset:offset});
+    offset += local.length + name.length + f.data.length;
+  });
+  var cdStart = offset, cdSize = 0;
+  central.forEach(function(c){
+    var h = [].concat([80,75,1,2], u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(c.crc), u32(c.size), u32(c.size), u16(c.name.length), u16(0), u16(0), u16(0), u16(0),
+      u32(0), u32(c.offset));
+    var b = new Uint8Array(h);
+    parts.push(b, c.name);
+    cdSize += h.length + c.name.length;
+  });
+  var end = [].concat([80,75,5,6], u16(0), u16(0), u16(central.length), u16(central.length),
+    u32(cdSize), u32(cdStart), u16(0));
+  parts.push(new Uint8Array(end));
+  return new Blob(parts, {type:"application/zip"});
+}
+var CRC_TABLE = (function(){
+  var t = new Uint32Array(256);
+  for(var n = 0; n < 256; n++){
+    var c = n;
+    for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf){
+  var c = 0xFFFFFFFF;
+  for(var i2 = 0; i2 < buf.length; i2++) c = CRC_TABLE[(c ^ buf[i2]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* ---------- boot ---------- */
+all().then(function(keys){
+  keys.forEach(function(k){ have.add(k); });
+  return loadCurrent();
+}).then(render).catch(function(){ render(); });
+
+})();
+</script>
+</body>
+</html>
